@@ -1,0 +1,11 @@
+{
+  "required": true,
+  "package": "de.melonking.visitorlist.mixin",
+  "compatibilityLevel": "JAVA_25",
+  "client": [
+    "AbstractContainerScreenMixin",
+    "PlayerTabOverlayAccessor",
+    "SignEditAccessor"
+  ],
+  "injectors": { "defaultRequire": 1 }
+}

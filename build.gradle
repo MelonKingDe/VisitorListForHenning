@@ -1,0 +1,53 @@
+plugins {
+	id 'java'
+	id 'net.fabricmc.fabric-loom' version "${loom_version}"
+}
+
+def mcVersion = project.property('mc').toString()
+def versionProps = new Properties()
+file("versions/${mcVersion}.properties").withInputStream { versionProps.load(it) }
+
+group = 'de.melonking'
+version = "${project.mod_version}+${mcVersion}"
+base.archivesName = 'visitorlist'
+
+repositories {
+	mavenCentral()
+}
+
+dependencies {
+	minecraft "com.mojang:minecraft:${mcVersion}"
+	implementation "net.fabricmc:fabric-loader:${project.loader_version}"
+	implementation "net.fabricmc.fabric-api:fabric-api:${versionProps.fabric_api_version}"
+
+	testImplementation 'org.junit.jupiter:junit-jupiter:6.1.3'
+	testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+
+processResources {
+	def props = [version: project.version.toString(), minecraft: mcVersion, loader: project.loader_version.toString()]
+	inputs.properties(props)
+	filesMatching('fabric.mod.json') { expand(props) }
+}
+
+tasks.withType(JavaCompile).configureEach {
+	options.release = 25
+	options.encoding = 'UTF-8'
+}
+
+java {
+	sourceCompatibility = JavaVersion.VERSION_25
+	targetCompatibility = JavaVersion.VERSION_25
+}
+
+jar {
+	from('LICENSE') { rename { 'LICENSE_visitorlist' } }
+}
+
+test {
+	useJUnitPlatform()
+	testLogging {
+		events 'passed', 'failed'
+		exceptionFormat = 'full'
+	}
+}

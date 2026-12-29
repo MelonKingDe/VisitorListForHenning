@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 1,
+  "id": "visitorlist",
+  "version": "${version}",
+  "name": "Visitor List",
+  "description": "SkyHanni's Garden visitor shopping list as a standalone mod. Also reads the wanted crop from the tab list.",
+  "authors": ["MelonKingDe"],
+  "contributors": ["SkyHanni contributors (original feature)"],
+  "contact": {
+    "sources": "https://github.com/MelonKingDe/VisitorListForHenning"
+  },
+  "license": "LGPL-2.1",
+  "environment": "client",
+  "entrypoints": {
+    "client": ["de.melonking.visitorlist.VisitorListMod"]
+  },
+  "mixins": ["visitorlist.mixins.json"],
+  "depends": {
+    "fabricloader": ">=${loader}",
+    "fabric-api": "*",
+    "minecraft": "~${minecraft}",
+    "java": ">=25"
+  }
+}
