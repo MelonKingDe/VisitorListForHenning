@@ -40,6 +40,12 @@ public final class ListWidget extends CompatWidget {
 		return true;
 	}
 
+	/** Keeps the keyboard focus on the sign or search field after a click on the list. */
+	@Override
+	public boolean shouldTakeFocusAfterInteraction() {
+		return false;
+	}
+
 	@Override
 	protected void updateWidgetNarration(NarrationElementOutput output) {}
 }

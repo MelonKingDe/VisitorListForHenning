@@ -9,6 +9,8 @@ import de.melonking.visitorlist.mixin.SignWriteAccessor;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.components.EditBox;
+import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.Style;
@@ -32,6 +34,13 @@ public final class Compat {
 
 	/** Writes into the first line of an open sign. */
 	public static void writeSign(Screen screen, String text) {
+		for (GuiEventListener child : screen.children()) {
+			// Every sign line is a text field here. Changing the first one also updates the sign.
+			if (child instanceof EditBox field) {
+				field.setValue(text);
+				return;
+			}
+		}
 		((SignWriteAccessor) screen).visitorlist$setMessage(0, text);
 	}
 }

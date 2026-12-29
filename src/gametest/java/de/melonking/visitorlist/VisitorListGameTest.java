@@ -98,6 +98,7 @@ public class VisitorListGameTest implements FabricClientGameTest {
 				Compat.writeSign(client.gui.screen(), "1234");
 				check("1234".equals(((SignEditAccessor) client.gui.screen()).visitorlist$getMessages()[0]), "amount was not written");
 			});
+			context.waitTicks(2);
 			context.takeScreenshot("4_sign");
 
 			context.setScreen(SettingsScreen::new);
