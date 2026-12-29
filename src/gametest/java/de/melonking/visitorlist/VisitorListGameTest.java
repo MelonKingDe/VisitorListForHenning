@@ -7,6 +7,7 @@ import java.util.Map;
 import java.util.UUID;
 
 import com.mojang.authlib.GameProfile;
+import com.mojang.blaze3d.platform.InputConstants;
 
 import de.melonking.visitorlist.compat.Compat;
 import de.melonking.visitorlist.mixin.SignEditAccessor;
@@ -61,6 +62,16 @@ public class VisitorListGameTest implements FabricClientGameTest {
 			});
 			context.waitTicks(10);
 			context.takeScreenshot("2_visitor_menu");
+
+			double[] line = context.computeOnClient(client -> lastClickableLine());
+			moveMouse(context, line[0], line[1]);
+			context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_LEFT);
+			context.waitTicks(2);
+			context.runOnClient(client -> {
+				check(Config.get().ignoredVisitors.contains("Old Man Duke"), "click on a visitor in the list did nothing");
+				check(Visitors.shoppingList().isEmpty(), "ignored visitor is still counted");
+				Config.get().ignoredVisitors.clear();
+			});
 			context.runOnClient(client -> client.player.closeContainer());
 			context.waitTicks(10);
 			context.takeScreenshot("3_hud_opened_visitor");
@@ -92,6 +103,14 @@ public class VisitorListGameTest implements FabricClientGameTest {
 			context.setScreen(SettingsScreen::new);
 			context.waitTicks(5);
 			context.takeScreenshot("5_settings");
+			int startX = Config.get().x;
+			int startY = Config.get().y;
+			moveMouse(context, startX + 5, startY + 5);
+			context.getInput().holdMouse(InputConstants.MOUSE_BUTTON_LEFT);
+			moveMouse(context, startX + 35, startY + 25);
+			context.getInput().releaseMouse(InputConstants.MOUSE_BUTTON_LEFT);
+			context.waitTicks(2);
+			check(Config.get().x > startX + 20 && Config.get().y > startY + 10, "dragging did not move the list: " + Config.get().x + ", " + Config.get().y);
 			context.setScreen(() -> null);
 		}
 	}
@@ -137,16 +156,32 @@ public class VisitorListGameTest implements FabricClientGameTest {
 
 	/** Clicks a slot of a six row chest with the real mouse. */
 	private static void clickSlot(ClientGameTestContext context, int index) {
+		double[] position = context.computeOnClient(client -> new double[]{
+				(client.getWindow().getGuiScaledWidth() - 176) / 2 + 16 + index % 9 * 18,
+				(client.getWindow().getGuiScaledHeight() - 222) / 2 + 26 + index / 9 * 18});
+		moveMouse(context, position[0], position[1]);
+		context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_LEFT);
+		context.waitTick();
+	}
+
+	private static void moveMouse(ClientGameTestContext context, double guiX, double guiY) {
 		double[] position = context.computeOnClient(client -> {
 			var window = client.getWindow();
-			double x = (window.getGuiScaledWidth() - 176) / 2 + 16 + index % 9 * 18;
-			double y = (window.getGuiScaledHeight() - 222) / 2 + 26 + index / 9 * 18;
-			return new double[]{x * window.getScreenWidth() / window.getGuiScaledWidth(), y * window.getScreenHeight() / window.getGuiScaledHeight()};
+			return new double[]{guiX * window.getScreenWidth() / window.getGuiScaledWidth(), guiY * window.getScreenHeight() / window.getGuiScaledHeight()};
 		});
 		context.getInput().setCursorPos(position[0], position[1]);
 		context.waitTick();
-		context.getInput().pressMouse(0);
-		context.waitTick();
+	}
+
+	/** The last clickable line is always a visitor. */
+	private static double[] lastClickableLine() {
+		Config config = Config.get();
+		for (int y = config.y + ListView.height() - 5; y > config.y; y -= 5) {
+			for (int x = config.x; x < config.x + ListView.width(); x += 3) {
+				if (ListView.canClick(x, y)) return new double[]{x + 3, y};
+			}
+		}
+		throw new AssertionError("nothing to click in the list");
 	}
 
 	/** The second parameter is a boolean in 26.2 and an enum since 26.3. */

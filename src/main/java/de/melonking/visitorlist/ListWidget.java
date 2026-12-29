@@ -1,5 +1,7 @@
 package de.melonking.visitorlist;
 
+import com.mojang.blaze3d.platform.InputConstants;
+
 import de.melonking.visitorlist.compat.CompatWidget;
 
 import net.minecraft.client.Minecraft;
@@ -32,7 +34,7 @@ public final class ListWidget extends CompatWidget {
 
 	@Override
 	public boolean mouseClicked(MouseButtonEvent event, boolean doubled) {
-		if (event.button() != 0 || !isMouseOver(event.x(), event.y())) return false;
+		if (event.button() != InputConstants.MOUSE_BUTTON_LEFT || !isMouseOver(event.x(), event.y())) return false;
 		playDownSound(Minecraft.getInstance().getSoundManager());
 		ListView.click(screen, event.x(), event.y());
 		return true;

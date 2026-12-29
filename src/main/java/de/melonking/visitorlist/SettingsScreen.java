@@ -3,6 +3,8 @@ package de.melonking.visitorlist;
 import java.util.Locale;
 import java.util.function.BooleanSupplier;
 
+import com.mojang.blaze3d.platform.InputConstants;
+
 import de.melonking.visitorlist.compat.CompatScreen;
 
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -78,7 +80,7 @@ public final class SettingsScreen extends CompatScreen {
 	@Override
 	public boolean mouseClicked(MouseButtonEvent event, boolean doubled) {
 		if (super.mouseClicked(event, doubled)) return true;
-		dragging = event.button() == 0 && overBox(event.x(), event.y());
+		dragging = event.button() == InputConstants.MOUSE_BUTTON_LEFT && overBox(event.x(), event.y());
 		return dragging;
 	}
 

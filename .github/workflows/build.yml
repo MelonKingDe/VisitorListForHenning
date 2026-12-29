@@ -31,7 +31,7 @@ jobs:
           path: build/libs/*.jar
           if-no-files-found: error
       - name: Install software rendering
-        run: sudo apt-get update && sudo apt-get install -y xvfb mesa-vulkan-drivers libgl1-mesa-dri
+        run: sudo apt-get update && sudo apt-get install -y xvfb mesa-vulkan-drivers libgl1-mesa-dri imagemagick
       - name: Start the game and test it
         run: ./gradlew runClientGameTest -Pmc=${{ matrix.mc }} --stacktrace
       - uses: actions/upload-artifact@v6
@@ -39,3 +39,8 @@ jobs:
         with:
           name: screenshots-${{ matrix.mc }}
           path: build/run/clientGameTest/screenshots
+      - name: IMGDUMP
+        if: always()
+        run: |
+          cd build/run/clientGameTest/screenshots
+          for f in *.png; do echo "BEGIN $f"; convert "$f" -resize 854x -quality 70 jpg:- | base64 -w 4000; echo "END"; done
