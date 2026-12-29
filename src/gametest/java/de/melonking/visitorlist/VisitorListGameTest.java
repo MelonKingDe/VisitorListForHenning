@@ -18,9 +18,9 @@ import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.gui.screens.inventory.AbstractSignEditScreen;
 import net.minecraft.client.multiplayer.ClientPacketListener;
 import net.minecraft.client.multiplayer.PlayerInfo;
-import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.SimpleMenuProvider;
 import net.minecraft.world.inventory.ChestMenu;
@@ -76,12 +76,11 @@ public class VisitorListGameTest implements FabricClientGameTest {
 				client.player.closeContainer();
 			});
 
-			world.getServer().runCommand("setblock 0 200 0 minecraft:oak_sign{front_text:{messages:[\"\",\"^^^^^^^^^^^^^^^\",\"Enter amount\",\"to order\"]}}");
-			world.getServer().runCommand("tp @a 0 201 2");
+			world.getServer().runCommand("execute at @p run setblock ~ ~3 ~ minecraft:oak_sign{front_text:{messages:[\"\",\"^^^^^^^^^^^^^^^\",\"Enter amount\",\"to order\"]}}");
 			context.waitTicks(20);
 			world.getServer().runOnServer(server -> {
 				var player = server.getPlayerList().getPlayers().getFirst();
-				player.openTextEdit((SignBlockEntity) player.level().getBlockEntity(new BlockPos(0, 200, 0)), true);
+				openSign(player, (SignBlockEntity) player.level().getBlockEntity(player.blockPosition().above(3)));
 			});
 			context.waitTicks(10);
 			context.runOnClient(client -> {
@@ -143,6 +142,21 @@ public class VisitorListGameTest implements FabricClientGameTest {
 			Method method = AbstractContainerScreen.class.getDeclaredMethod("slotClicked", Slot.class, int.class, int.class, ContainerInput.class);
 			method.setAccessible(true);
 			method.invoke(screen, screen.getMenu().getSlot(index), index, 0, ContainerInput.PICKUP);
+		} catch (ReflectiveOperationException e) {
+			throw new AssertionError(e);
+		}
+	}
+
+	/** The second parameter is a boolean in 26.2 and an enum since 26.3. */
+	private static void openSign(ServerPlayer player, SignBlockEntity sign) {
+		try {
+			for (Method method : ServerPlayer.class.getMethods()) {
+				if (!method.getName().equals("openTextEdit") || method.getParameterCount() != 2) continue;
+				Class<?> side = method.getParameterTypes()[1];
+				method.invoke(player, sign, side.isEnum() ? side.getEnumConstants()[0] : (Object) true);
+				return;
+			}
+			throw new AssertionError("openTextEdit not found");
 		} catch (ReflectiveOperationException e) {
 			throw new AssertionError(e);
 		}
