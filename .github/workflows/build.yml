@@ -17,5 +17,5 @@ jobs:
       - name: javap
         run: |
           CP=$(find ~/.gradle .gradle -name "*.jar" \( -path "*minecraft*" -o -path "*fabric-rendering*" -o -path "*fabric-api*" -o -path "*fabric-screen*" -o -path "*authlib*" \) | tr '\n' ':')
-          for c in client.gui.screens.Screen client.gui.components.AbstractWidget client.gui.components.Renderable client.gui.GuiGraphicsExtractor network.chat.FormattedText 'network.chat.FormattedText$StyledContentConsumer' 'network.chat.FormattedText$ContentConsumer' network.chat.Component client.gui.Gui client.input.MouseButtonEvent client.gui.components.events.GuiEventListener; do javap -cp "$CP" -protected "net.minecraft.$c" 2>&1 | cut -c1-260; done
+          for c in client.gui.screens.inventory.AbstractContainerScreen world.inventory.ContainerInput client.gui.components.PlayerTabOverlay client.gui.screens.inventory.AbstractSignEditScreen; do javap -cp "$CP" -private "net.minecraft.$c" 2>&1 | cut -c1-260; done
           javap -cp "$CP" net.fabricmc.fabric.api.client.rendering.v1.hud.HudElement
