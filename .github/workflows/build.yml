@@ -30,3 +30,12 @@ jobs:
           name: visitorlist-${{ matrix.mc }}
           path: build/libs/*.jar
           if-no-files-found: error
+      - name: Install software rendering
+        run: sudo apt-get update && sudo apt-get install -y xvfb mesa-vulkan-drivers libgl1-mesa-dri
+      - name: Start the game and test it
+        run: xvfb-run -a -s "-screen 0 1280x720x24" ./gradlew runClientGameTest -Pmc=${{ matrix.mc }} --stacktrace
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: screenshots-${{ matrix.mc }}
+          path: build/run/clientGameTest/screenshots

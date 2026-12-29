@@ -24,6 +24,15 @@ dependencies {
 	testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
 }
 
+fabricApi {
+	configureTests {
+		createSourceSet = true
+		modId = 'visitorlist-test'
+		enableGameTests = false
+		eula = true
+	}
+}
+
 processResources {
 	def props = [version: project.version.toString(), minecraft: mcVersion, loader: project.loader_version.toString()]
 	inputs.properties(props)

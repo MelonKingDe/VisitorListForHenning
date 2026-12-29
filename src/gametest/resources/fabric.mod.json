@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "id": "visitorlist-test",
+  "version": "1.0.0",
+  "name": "Visitor List Test",
+  "environment": "client",
+  "entrypoints": {
+    "fabric-client-gametest": ["de.melonking.visitorlist.VisitorListGameTest"]
+  }
+}
