@@ -3,6 +3,8 @@ package de.melonking.visitorlist;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import de.melonking.visitorlist.compat.Compat;
+
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback;
 import net.fabricmc.fabric.api.client.command.v2.ClientCommands;
@@ -10,8 +12,6 @@ import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.message.v1.ClientReceiveMessageEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
-import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
-import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
 import net.fabricmc.fabric.api.client.screen.v1.Screens;
 import net.minecraft.client.Minecraft;
@@ -53,7 +53,7 @@ public final class VisitorListMod implements ClientModInitializer {
 			Screens.getWidgets(screen).add(new ListWidget(screen));
 		});
 
-		HudElementRegistry.attachElementBefore(VanillaHudElements.CHAT, Identifier.fromNamespaceAndPath("visitorlist", "list"), (graphics, delta) -> {
+		Compat.registerHud(Identifier.fromNamespaceAndPath("visitorlist", "list"), graphics -> {
 			Minecraft client = Minecraft.getInstance();
 			Screen screen = client.gui.screen();
 			if (screen != null && !(screen instanceof ChatScreen)) return;

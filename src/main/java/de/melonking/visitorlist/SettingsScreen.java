@@ -3,14 +3,15 @@ package de.melonking.visitorlist;
 import java.util.Locale;
 import java.util.function.BooleanSupplier;
 
+import de.melonking.visitorlist.compat.CompatScreen;
+
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
-import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
 
 /** Toggles, plus dragging and scaling the list. Opened with /visitorlist. */
-public final class SettingsScreen extends Screen {
+public final class SettingsScreen extends CompatScreen {
 	private static final int MIN_WIDTH = 120;
 	private static final int MIN_HEIGHT = 40;
 
@@ -63,13 +64,12 @@ public final class SettingsScreen extends Screen {
 	}
 
 	@Override
-	public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
+	protected void draw(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
 		Config config = Config.get();
 		int left = config.x - 2;
 		int top = config.y - 2;
 		graphics.fill(left, top, left + boxWidth(), top + boxHeight(), overBox(mouseX, mouseY) ? 0x80404040 : 0x60202020);
 		ListView.draw(graphics, -1, -1);
-		super.extractRenderState(graphics, mouseX, mouseY, delta);
 		graphics.centeredText(font, title, width / 2, 14, 0xFFFFFFFF);
 		graphics.centeredText(font, Component.literal(String.format(Locale.ROOT,
 				"§7Drag the box to move the list, scroll over it to resize (%.1fx)", config.scale)), width / 2, 26, 0xFFFFFFFF);

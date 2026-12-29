@@ -2,16 +2,15 @@ package de.melonking.visitorlist;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Optional;
 
 import de.melonking.visitorlist.Parsers.Segment;
 import de.melonking.visitorlist.Parsers.TabResult;
+import de.melonking.visitorlist.compat.Compat;
 import de.melonking.visitorlist.mixin.PlayerTabOverlayAccessor;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.PlayerInfo;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.Style;
 import net.minecraft.network.chat.TextColor;
 import net.minecraft.world.scores.DisplaySlot;
 import net.minecraft.world.scores.Objective;
@@ -77,11 +76,10 @@ public final class GameState {
 
 	public static List<Segment> toSegments(Component component) {
 		List<Segment> segments = new ArrayList<>();
-		component.visit((style, text) -> {
+		Compat.visit(component, (style, text) -> {
 			TextColor color = style.getColor();
 			segments.addAll(Parsers.splitLegacy(text, color == null ? Parsers.WHITE : color.getValue()));
-			return Optional.empty();
-		}, Style.EMPTY);
+		});
 		return segments;
 	}
 

@@ -11,6 +11,9 @@ group = 'de.melonking'
 version = "${project.mod_version}+${mcVersion}"
 base.archivesName = 'visitorlist'
 
+// Small classes that differ between Minecraft versions.
+sourceSets.main.java.srcDir("src/mc${versionProps.compat}/java")
+
 repositories {
 	mavenCentral()
 }

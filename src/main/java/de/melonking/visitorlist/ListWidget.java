@@ -1,24 +1,25 @@
 package de.melonking.visitorlist;
 
+import de.melonking.visitorlist.compat.CompatWidget;
+
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
 
 /** The list inside of open screens, where it can be clicked. */
-public final class ListWidget extends AbstractWidget {
+public final class ListWidget extends CompatWidget {
 	private final Screen screen;
 
 	public ListWidget(Screen screen) {
-		super(0, 0, 0, 0, Component.literal("Visitor List"));
+		super(Component.literal("Visitor List"));
 		this.screen = screen;
 	}
 
 	@Override
-	protected void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
+	protected void draw(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
 		if (!ListView.visible(Minecraft.getInstance(), screen)) return;
 		ListView.draw(graphics, mouseX, mouseY);
 	}
