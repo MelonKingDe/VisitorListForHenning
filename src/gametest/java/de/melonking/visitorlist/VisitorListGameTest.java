@@ -8,13 +8,13 @@ import java.util.UUID;
 
 import com.mojang.authlib.GameProfile;
 
+import de.melonking.visitorlist.compat.Compat;
 import de.melonking.visitorlist.mixin.SignEditAccessor;
 
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.gui.screens.inventory.AbstractSignEditScreen;
 import net.minecraft.client.multiplayer.ClientPacketListener;
 import net.minecraft.client.multiplayer.PlayerInfo;
@@ -24,8 +24,6 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.SimpleMenuProvider;
 import net.minecraft.world.inventory.ChestMenu;
-import net.minecraft.world.inventory.ContainerInput;
-import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.ItemLore;
@@ -69,14 +67,14 @@ public class VisitorListGameTest implements FabricClientGameTest {
 
 			openVisitorMenu(world, "Guy", new ItemStack(Items.BROWN_MUSHROOM), " §fBrown Mushroom §8x64", "§eClick to give!");
 			context.waitTicks(20);
+			clickSlot(context, 29);
 			context.runOnClient(client -> {
-				clickSlot((AbstractContainerScreen<?>) client.gui.screen(), 29);
 				check(visitor("Guy").status == Visitor.Status.DONE, "accept click was not recognised");
 				check(!Visitors.shoppingList().containsKey("Brown Mushroom"), "accepted visitor is still in the list");
 				client.player.closeContainer();
 			});
 
-			world.getServer().runCommand("execute at @p run setblock ~ ~3 ~ minecraft:oak_sign{front_text:{messages:[\"\",\"^^^^^^^^^^^^^^^\",\"Enter amount\",\"to order\"]}}");
+			world.getServer().runCommand("execute at @p run setblock ~ ~3 ~ minecraft:oak_sign{front_text:{messages:[\"\",\"^^^^^^^^^^^^^^^\",\"Enter amount\",\"to order\"]},back_text:{messages:[\"\",\"^^^^^^^^^^^^^^^\",\"Enter amount\",\"to order\"]}}");
 			context.waitTicks(20);
 			world.getServer().runOnServer(server -> {
 				var player = server.getPlayerList().getPlayers().getFirst();
@@ -85,8 +83,8 @@ public class VisitorListGameTest implements FabricClientGameTest {
 			context.waitTicks(10);
 			context.runOnClient(client -> {
 				check(client.gui.screen() instanceof AbstractSignEditScreen, "sign did not open");
-				check(MenuReader.isAmountSign(client.gui.screen()), "amount sign was not recognised");
-				MenuReader.writeSign(client.gui.screen(), "1234");
+				check(MenuReader.isAmountSign(client.gui.screen()), "amount sign was not recognised: " + String.join("|", ((SignEditAccessor) client.gui.screen()).visitorlist$getMessages()));
+				Compat.writeSign(client.gui.screen(), "1234");
 				check("1234".equals(((SignEditAccessor) client.gui.screen()).visitorlist$getMessages()[0]), "amount was not written");
 			});
 			context.takeScreenshot("4_sign");
@@ -137,14 +135,18 @@ public class VisitorListGameTest implements FabricClientGameTest {
 		}
 	}
 
-	private static void clickSlot(AbstractContainerScreen<?> screen, int index) {
-		try {
-			Method method = AbstractContainerScreen.class.getDeclaredMethod("slotClicked", Slot.class, int.class, int.class, ContainerInput.class);
-			method.setAccessible(true);
-			method.invoke(screen, screen.getMenu().getSlot(index), index, 0, ContainerInput.PICKUP);
-		} catch (ReflectiveOperationException e) {
-			throw new AssertionError(e);
-		}
+	/** Clicks a slot of a six row chest with the real mouse. */
+	private static void clickSlot(ClientGameTestContext context, int index) {
+		double[] position = context.computeOnClient(client -> {
+			var window = client.getWindow();
+			double x = (window.getGuiScaledWidth() - 176) / 2 + 16 + index % 9 * 18;
+			double y = (window.getGuiScaledHeight() - 222) / 2 + 26 + index / 9 * 18;
+			return new double[]{x * window.getScreenWidth() / window.getGuiScaledWidth(), y * window.getScreenHeight() / window.getGuiScaledHeight()};
+		});
+		context.getInput().setCursorPos(position[0], position[1]);
+		context.waitTick();
+		context.getInput().pressMouse(0);
+		context.waitTick();
 	}
 
 	/** The second parameter is a boolean in 26.2 and an enum since 26.3. */

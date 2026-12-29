@@ -6,6 +6,8 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.function.Consumer;
 
+import de.melonking.visitorlist.compat.Compat;
+
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -123,7 +125,7 @@ public final class ListView {
 	/** Same as SkyHanni: writes the amount into an open sign, otherwise opens the bazaar and copies the amount. */
 	private static void clickItem(Screen screen, String item, int amount) {
 		if (screen instanceof AbstractSignEditScreen) {
-			MenuReader.writeSign(screen, String.valueOf(amount));
+			Compat.writeSign(screen, String.valueOf(amount));
 			return;
 		}
 		Minecraft client = Minecraft.getInstance();

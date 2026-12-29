@@ -4,9 +4,12 @@ import java.util.Optional;
 import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 
+import de.melonking.visitorlist.mixin.SignWriteAccessor;
+
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.Style;
 import net.minecraft.resources.Identifier;
@@ -25,5 +28,10 @@ public final class Compat {
 
 	public static void registerHud(Identifier id, Consumer<GuiGraphicsExtractor> renderer) {
 		HudElementRegistry.attachElementBefore(VanillaHudElements.CHAT, id, graphics -> renderer.accept(graphics));
+	}
+
+	/** Writes into the first line of an open sign. */
+	public static void writeSign(Screen screen, String text) {
+		((SignWriteAccessor) screen).visitorlist$setMessage(0, text);
 	}
 }

@@ -69,8 +69,10 @@ public final class MenuReader {
 		openVisitor.status = Visitor.Status.OPENED;
 	}
 
-	public static void onSlotClick(Slot slot) {
-		if (openVisitor == null || !slot.hasItem()) return;
+	public static void onSlotClick(AbstractContainerScreen<?> screen, int slotId) {
+		if (openVisitor == null || slotId < 0 || slotId >= screen.getMenu().slots.size()) return;
+		Slot slot = screen.getMenu().getSlot(slotId);
+		if (!slot.hasItem()) return;
 		String name = plainName(slot.getItem());
 		boolean refused = name.equals("Refuse Offer");
 		boolean accepted = name.equals("Accept Offer") && lore(slot.getItem()).contains("Click to give!");
@@ -115,14 +117,6 @@ public final class MenuReader {
 		String[] lines = ((SignEditAccessor) screen).visitorlist$getMessages();
 		if (lines == null || lines.length < 4 || !lines[1].startsWith("^^^^^^") || !lines[2].equals("Enter amount")) return false;
 		return lines[3].equals("to order") || lines[3].equals("to sell") || lines[3].equals("of crafts");
-	}
-
-	public static void writeSign(Screen screen, String text) {
-		SignEditAccessor sign = (SignEditAccessor) screen;
-		int oldLine = sign.visitorlist$getLine();
-		sign.visitorlist$setLine(0);
-		sign.visitorlist$setMessage(text);
-		sign.visitorlist$setLine(oldLine);
 	}
 
 	private static String plainName(ItemStack stack) {
