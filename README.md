@@ -23,11 +23,11 @@ If you also use SkyHanni, turn off its own Visitor Shopping List, otherwise you 
 
 ## Install
 
-Needs Fabric Loader and Fabric API. Use the jar for your Minecraft version (26.2, 26.3 or 26.4).
+Download the jar for your Minecraft version (26.2, 26.3 or 26.4) from the [latest release](https://github.com/MelonKingDe/VisitorListForHenning/releases/latest). Needs Fabric Loader and Fabric API.
 
 ## Build
 
-`./gradlew build -Pmc=26.3` (needs Java 25). GitHub Actions builds all versions on every push.
+`./gradlew build -Pmc=26.3` (needs Java 25). GitHub Actions builds all versions on every push. A push to `main` with a new `mod_version` in `gradle.properties` creates a release.
 
 ## Credits and license
 
